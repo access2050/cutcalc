@@ -1,46 +1,60 @@
-const CACHE_NAME = 'cutting-calc-v1.8.0-20260829-1030';
+// 캐시 이름은 고정값입니다. index.html을 수정해도 이 값을 올릴 필요가 없습니다.
+const CACHE_NAME = 'cutting-calc-cache';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json'
 ];
 
-// 서비스 워커 설치 및 리소스 캐싱
+// 설치: 최초 리소스 캐싱 (오프라인 대비)
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
-    })
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        ASSETS_TO_CACHE.map((url) =>
+          fetch(url, { cache: 'reload' }).then((res) => {
+            if (res && res.ok) return cache.put(url, res);
+          })
+        )
+      )
+    )
   );
   self.skipWaiting();
 });
 
-// 구 버전 캐시 정리
+// 활성화: 이름이 다른 옛 캐시 정리
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cache) => {
-          if (cache !== CACHE_NAME) {
-            return caches.delete(cache);
-          }
-        })
-      );
-    })
+    caches.keys().then((names) =>
+      Promise.all(
+        names.filter((n) => n !== CACHE_NAME).map((n) => caches.delete(n))
+      )
+    )
   );
   self.clients.claim();
 });
 
-// 네트워크 요청 시 캐시 우선 제공 (오프라인 지원)
+// 요청: 네트워크 우선 → 성공하면 캐시 갱신, 실패(오프라인)하면 캐시 사용
 self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return; // 외부 요청은 브라우저 기본 동작
+
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
-      return fetch(event.request).catch(() => {
-        // 네트워크 연결 실패 및 캐시 없을 경우 예외 처리
-      });
-    })
+    fetch(req, { cache: 'no-cache' }) // HTTP 캐시를 거치지 않고 서버에 변경 여부 확인
+      .then((response) => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return response;
+      })
+      .catch(() =>
+        caches.match(req, { ignoreSearch: true }).then(
+          (cached) => cached || caches.match('./index.html')
+        )
+      )
   );
 });

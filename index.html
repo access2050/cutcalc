@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>절삭 조건 계산기 v1.8.0</title>
+  <title>절삭 조건 계산기 v1.11.0</title>
 
   <!-- PWA 설정 메타 태그 및 Manifest 연결 -->
   <link rel="manifest" href="manifest.json">
@@ -275,34 +275,40 @@
   <div class="header">
     <div>
       <h1>🛠 추천 절삭 조건 계산기</h1>
-      <p>버전: v1.8.0 | 최종 수정: 2026-08-29</p>
+      <p>버전: v1.11.0 | 최종 수정: 2026-12-05</p>
     </div>
     <button class="btn-mini-calc" onclick="openMiniCalc()">🧮 수식 계산기</button>
   </div>
 
   <div class="form-group">
-    <label>1. 공구 시리즈</label>
+    <label>1. 가공 소재</label>
+    <select id="groupSelect" onchange="onGroupChange()"></select>
+  </div>
+
+  <div class="form-group">
+    <label>2. 공구 시리즈 (홀가공 공구는 모든 소재에서 선택 가능)</label>
     <select id="seriesSelect" onchange="onSeriesChange()"></select>
   </div>
 
   <div class="form-group">
-    <label>2. 가공 소재</label>
+    <label id="matLabel">3. 세부 재질 / 경도</label>
     <select id="materialSelect" onchange="onCalculate()"></select>
   </div>
 
   <div class="form-group">
-    <label>3. 가공 방식</label>
+    <label>4. 가공 방식</label>
     <select id="machiningSelect" onchange="onCalculate()"></select>
   </div>
 
   <div class="opt-grid">
     <div class="form-group">
-      <label id="diamTitleLabel">4. 공구 직경 (mm)</label>
+      <label id="diamTitleLabel">5. 공구 직경 (mm)</label>
       <select id="diamSelect" onchange="onDiamSelect()"></select>
     </div>
     <div class="form-group">
-      <label id="extTitleLabel">5. 날 수 (고정/자동)</label>
+      <label id="extTitleLabel">6. 날 수 (고정/자동)</label>
       <select id="flutesSelect" disabled>
+        <option value="1날">1날</option>
         <option value="2날">2날</option>
         <option value="3날">3날</option>
         <option value="4날">4날</option>
@@ -648,6 +654,19 @@ const CUTTING_DATA = {
             "스테인리스강 300": {"rpm": [21000, 17500, 14000, 10500, 8500, 8000, 7500, 6000, 5000, 3750, 3000, 2500, 2150, 1880, 1670, 1500], "norm": [170, 140, 110, 85, 70, 65, 75, 80, 80, 90, 90, 95, 100, 105, 110, 115]}
         }
     },
+    "SUS-CUT 4날 스퀘어/롱넥 (EMD82/GMH42)": {
+        "materials": ["합금강 (~HRC20)", "스테인리스강 300", "스테인리스강 400"],
+        "diam": [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 8.0, 8.5, 9.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0],
+        "machining": {
+            "슬로팅 (Ap 1.0D / Ae 1.0D)": {"ap": "1.0D", "ae": "1.0D", "feed_key": "norm"},
+            "사이드컷팅 (Ap 1.5D(숏 1.2D) / Ae 0.5D)": {"ap": "1.5D (숏 1.2D)", "ae": "0.5D", "feed_key": "norm"}
+        },
+        "data": {
+            "합금강 (~HRC20)": {"rpm": [40500, 27000, 20300, 16200, 13500, 11500, 10100, 9000, 8090, 7400, 6750, 6200, 5800, 5050, 4800, 4500, 4050, 3370, 2890, 2500, 2250, 2000], "norm": [300, 300, 300, 300, 275, 300, 370, 400, 410, 450, 480, 500, 550, 620, 660, 700, 780, 750, 670, 630, 630, 620]},
+            "스테인리스강 300": {"rpm": [20000, 13000, 10000, 8000, 6690, 5700, 5050, 4500, 4050, 3600, 3350, 3000, 2800, 2500, 2300, 2200, 2050, 1680, 1400, 1250, 1100, 1000], "norm": [250, 180, 150, 120, 105, 100, 135, 135, 165, 170, 190, 200, 200, 250, 260, 280, 320, 310, 280, 265, 260, 260]},
+            "스테인리스강 400": {"rpm": [28000, 18500, 14000, 11000, 9350, 8000, 7000, 6200, 5600, 5000, 4700, 4300, 4000, 3500, 3300, 3100, 2800, 2350, 2000, 1750, 1550, 1400], "norm": [160, 160, 160, 165, 145, 170, 185, 200, 230, 220, 265, 275, 280, 340, 340, 390, 430, 435, 405, 370, 365, 365]}
+        }
+    },
     "SUS-CUT 3날 스퀘어 (EHD84)": {
         "materials": ["합금강 (~HRC20)"],
         "diam": [1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0],
@@ -662,6 +681,80 @@ const CUTTING_DATA = {
         "machining": {"라핑 사이드컷팅 (Ap 1.5D / Ae 0.5D)": {"ap": "1.5D", "ae": "0.5D", "feed_key": "side"}},
         "data": {
             "합금강 (~HRC20)": {"rpm": [6750, 5050, 4050, 3370, 2530, 2030], "side": [607, 808, 972, 943, 872, 852]}
+        }
+    },
+    "WIDE-CUT 1날 스퀘어/다운컷 (E5E88/E5E89)": {
+        "note": "WIDE-CUT 1날. 다운컷 타입은 칩이 아래로 배출됩니다",
+        "materials": ["합금강/주철", "아크릴"],
+        "diam": [2, 3, 4, 5, 6, 8, 10, 12],
+        "machining": {"슬로팅/사이드 (Ap 1.5D / Ae 1.0D)": {"ap": "1.5D", "ae": "1.0D", "feed_key": "norm"}},
+        "data": {
+            "합금강/주철": {"rpm": [23000, 18000, 15000, 12000, 10000, 7800, 6000, 5000], "norm": [1500, 1700, 1800, 1800, 1800, 1900, 2000, 1900]},
+            "아크릴": {"rpm": [32000, 25000, 20000, 15000, 13500, 10000, 8000, 7000], "norm": [2200, 2400, 2400, 2200, 2300, 2400, 2400, 2200]}
+        }
+    },
+    "WIDE-CUT 1날 스퀘어 AL용 (E5H13)": {
+        "note": "WIDE-CUT 1날(AL용). 카탈로그 8.0mm RPM이 78000으로 인쇄돼 있어 7800으로 보정(Feed 1900과 일치)",
+        "materials": ["아크릴", "알루미늄/알루미늄 합금"],
+        "diam": [2, 3, 4, 5, 6, 8, 10, 12],
+        "machining": {"슬로팅/사이드 (Ap 1.5D / Ae 1.0D)": {"ap": "1.5D", "ae": "1.0D", "feed_key": "norm"}},
+        "data": {
+            "아크릴": {"rpm": [32000, 25000, 20000, 15000, 13500, 10000, 8000, 6700], "norm": [2200, 2400, 2400, 2200, 2300, 2400, 2400, 2300]},
+            "알루미늄/알루미늄 합금": {"rpm": [23000, 18000, 15000, 12000, 10000, 7800, 6000, 5000], "norm": [1500, 1700, 1800, 1800, 1800, 1900, 2000, 2200]}
+        }
+    },
+    "WIDE-CUT 2날 스퀘어 (E5D78)": {
+        "note": "카탈로그 행: 비철금속·아크릴·플라스틱·ABS. 아세탈(POM)·MC 나일론에는 준용이므로 낮게 시작하고 열 발생에 주의",
+        "materials": ["플라스틱/아크릴/ABS"],
+        "diam": [0.2, 0.4, 0.5, 0.6, 0.8, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 20.0, 22.0, 25.0],
+        "machining": {"슬로팅 (Ap 1.0D / Ae 1.0D)": {"ap": "1.0D", "ae": "1.0D", "feed_key": "norm"}},
+        "data": {
+            "플라스틱/아크릴/ABS": {"rpm": [50000, 50000, 48000, 40000, 30000, 24000, 12000, 8000, 6000, 4800, 4000, 3000, 2400, 2000, 1700, 1500, 1200, 1080, 950], "norm": [100, 200, 240, 240, 240, 240, 240, 240, 240, 260, 260, 260, 260, 260, 260, 260, 260, 260, 240]}
+        }
+    },
+    "WIDE-CUT 3날 스퀘어 (E5E87)": {
+        "note": "카탈로그 행: 비철금속·아크릴·플라스틱·ABS. 아세탈(POM)·MC 나일론에는 준용이므로 낮게 시작하고 열 발생에 주의",
+        "materials": ["플라스틱/아크릴/ABS"],
+        "diam": [1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 20],
+        "machining": {"사이드컷팅 (Ap 1.5D / Ae 0.1D)": {"ap": "1.5D", "ae": "0.1D", "feed_key": "norm"}},
+        "data": {
+            "플라스틱/아크릴/ABS": {"rpm": [24000, 12000, 8000, 6000, 4800, 4000, 3000, 2400, 2000, 1700, 1500, 1200], "norm": [530, 530, 530, 530, 530, 580, 580, 580, 580, 580, 580, 580]}
+        }
+    },
+    "WIDE-CUT 4날 스퀘어 (E5D79)": {
+        "note": "카탈로그 행: 비철금속·아크릴·플라스틱·ABS. 아세탈(POM)·MC 나일론에는 준용이므로 낮게 시작하고 열 발생에 주의",
+        "materials": ["플라스틱/아크릴/ABS"],
+        "diam": [1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 20, 25],
+        "machining": {"사이드컷팅 (Ap 1.5D / Ae 0.1D)": {"ap": "1.5D", "ae": "0.1D", "feed_key": "norm"}},
+        "data": {
+            "플라스틱/아크릴/ABS": {"rpm": [24000, 12000, 8000, 6000, 4800, 4000, 3000, 2400, 2000, 1700, 1500, 1200, 950], "norm": [720, 720, 720, 720, 720, 780, 780, 780, 780, 780, 780, 780, 720]}
+        }
+    },
+    "WIDE-CUT 2날 수지가공용 롱 스퀘어/롱넥 (E5E86/E5E85)": {
+        "note": "카탈로그 행: 비철금속·아크릴·플라스틱·ABS. 아세탈(POM)·MC 나일론에는 준용이므로 낮게 시작하고 열 발생에 주의",
+        "materials": ["플라스틱/아크릴/ABS"],
+        "diam": [0.2, 0.4, 0.5, 0.6, 0.8, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 20.0],
+        "machining": {"슬로팅 (Ap 0.5D / Ae 1.0D)": {"ap": "0.5D", "ae": "1.0D", "feed_key": "norm"}},
+        "data": {
+            "플라스틱/아크릴/ABS": {"rpm": [40000, 40000, 38400, 32000, 24000, 19200, 9600, 6400, 4800, 3840, 3200, 2400, 1920, 1600, 1360, 1200, 960], "norm": [80, 160, 190, 190, 190, 190, 190, 190, 190, 190, 210, 210, 210, 210, 210, 210, 210]}
+        }
+    },
+    "WIDE-CUT 2날 볼 (E5D80)": {
+        "note": "카탈로그 행: 비철금속·아크릴·플라스틱·ABS. 아세탈(POM)·MC 나일론에는 준용이므로 낮게 시작하고 열 발생에 주의",
+        "materials": ["플라스틱/아크릴/ABS"],
+        "diam": [0.2, 0.4, 0.6, 0.8, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 16.0, 20.0],
+        "machining": {"볼 가공 (Ap 0.3D / Ae 0.7D)": {"ap": "0.3D", "ae": "0.7D", "feed_key": "norm"}},
+        "data": {
+            "플라스틱/아크릴/ABS": {"rpm": [50000, 50000, 50000, 50000, 43000, 21500, 14300, 10900, 8800, 7260, 5500, 4300, 3600, 2700, 2100], "norm": [70, 130, 190, 260, 280, 280, 280, 280, 330, 330, 380, 380, 380, 380, 380]}
+        }
+    },
+    "WIDE-CUT 2날 수지가공용 롱 볼/롱넥 볼 (SE5E91/E5E90)": {
+        "note": "카탈로그 행: 비철금속·아크릴·플라스틱·ABS. 아세탈(POM)·MC 나일론에는 준용이므로 낮게 시작하고 열 발생에 주의",
+        "materials": ["플라스틱/아크릴/ABS"],
+        "diam": [0.2, 0.4, 0.6, 0.8, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 16.0, 20.0],
+        "machining": {"볼 가공 (Ap 0.3D / Ae 0.7D)": {"ap": "0.3D", "ae": "0.7D", "feed_key": "norm"}},
+        "data": {
+            "플라스틱/아크릴/ABS": {"rpm": [37500, 37500, 37500, 37500, 32250, 16130, 10730, 8180, 6600, 5450, 4130, 3230, 2700, 2000, 1580], "norm": [55, 100, 145, 200, 210, 210, 210, 210, 250, 250, 280, 280, 280, 280, 280]}
         }
     },
     "YG-1 골드피 드릴 (D1GP123)": {
@@ -870,13 +963,14 @@ function getCondition(series, material, machining, diam, flutesInput = 4, tapTyp
 
     let ap = mach.ap, ae = mach.ae;
     let flutes = 4;
-    if (series.includes("5날") || series.includes("3~5날")) flutes = fDiam < 25.0 ? 4 : 5;
+    if (series.includes("1날")) flutes = 1;
+    else if (series.includes("5날") || series.includes("3~5날")) flutes = fDiam < 25.0 ? 4 : 5;
     else if (series.includes("3날")) flutes = 3;
     else if (series.includes("2날")) flutes = 2;
     else if (series.includes("6날")) flutes = 6;
 
     let frRev = rpm > 0 ? feed / rpm : 0;
-    return [rpm, feed, ap, ae, flutes, frRev, "-"];
+    return [rpm, feed, ap, ae, flutes, frRev, s.note || "-"];
 }
 
 // ===========================================================================
@@ -887,15 +981,63 @@ window.addEventListener('DOMContentLoaded', () => {
     registerServiceWorker();
 });
 
+const MATERIAL_GROUPS = [
+    {n: "알루미늄/비철금속", re: /알루미늄|비철/},
+    {n: "스테인리스강 (SUS)", re: /스테인리스|STS|^M - /},
+    {n: "플라스틱 (아세탈/MC/ABS/아크릴)", re: /플라스틱|아크릴|ABS/},
+    {n: "탄소강", re: /탄소강/},
+    {n: "합금강", re: /합금강/},
+    {n: "공구강", re: /공구강/},
+    {n: "주철", re: /주철/},
+    {n: "티타늄", re: /티타늄/},
+    {n: "내열합금", re: /내열합금/},
+    {n: "고경도강", re: /고경도강/}
+];
+
+function currentGroup() {
+    const v = document.getElementById('groupSelect').value;
+    return MATERIAL_GROUPS.find(g => g.n === v) || MATERIAL_GROUPS[0];
+}
+
+function isHoleSeries(s) {
+    return !!(s.is_d1gp123 || s.is_drill || s.is_cb || s.is_tap || s.is_reamer);
+}
+
+// strict=true: 해당 소재 전용 조건이 있는 재질만. 기본값: 홀가공 공구는 전용 조건이 없어도 전체 재질을 보여줌
+function materialsInGroup(s, g, strict) {
+    const f = (s.materials || []).filter(m => g.re.test(m));
+    if (f.length === 0 && !strict && isHoleSeries(s)) return s.materials || [];
+    return f;
+}
+
 function initSeriesCombo() {
+    const groupSelect = document.getElementById('groupSelect');
+    groupSelect.innerHTML = '';
+    MATERIAL_GROUPS.forEach(g => {
+        if (Object.values(CUTTING_DATA).some(s => materialsInGroup(s, g, true).length > 0)) {
+            let opt = document.createElement('option');
+            opt.value = g.n;
+            opt.textContent = g.n;
+            groupSelect.appendChild(opt);
+        }
+    });
+    onGroupChange();
+}
+
+function onGroupChange() {
+    const g = currentGroup();
     const seriesSelect = document.getElementById('seriesSelect');
+    const prev = seriesSelect.value;
     seriesSelect.innerHTML = '';
     Object.keys(CUTTING_DATA).forEach(key => {
-        let opt = document.createElement('option');
-        opt.value = key;
-        opt.textContent = key;
-        seriesSelect.appendChild(opt);
+        if (materialsInGroup(CUTTING_DATA[key], g).length > 0) {
+            let opt = document.createElement('option');
+            opt.value = key;
+            opt.textContent = key;
+            seriesSelect.appendChild(opt);
+        }
     });
+    if (prev && Array.from(seriesSelect.options).some(o => o.value === prev)) seriesSelect.value = prev;
     onSeriesChange();
 }
 
@@ -912,12 +1054,22 @@ function onSeriesChange() {
     // Materials
     const materialSelect = document.getElementById('materialSelect');
     materialSelect.innerHTML = '';
-    s.materials.forEach(m => {
+    const strictCount = materialsInGroup(s, currentGroup(), true).length;
+    document.getElementById('matLabel').textContent = strictCount > 0
+        ? '3. 세부 재질 / 경도'
+        : '3. 세부 재질 (이 소재 전용 조건이 없어 전체 표시 - 가까운 재질을 선택하고 낮게 시작)';
+    materialsInGroup(s, currentGroup()).forEach(m => {
         let opt = document.createElement('option');
         opt.value = m;
         opt.textContent = m;
         materialSelect.appendChild(opt);
     });
+    if (strictCount === 0 && currentGroup().n.startsWith("플라스틱")) {
+        // 플라스틱 전용 홀가공 조건이 없으므로 가장 가까운 비철금속 계열을 기본 선택
+        const near = Array.from(materialSelect.options).find(o => /비철/.test(o.value)) ||
+                     Array.from(materialSelect.options).find(o => /알루미늄/.test(o.value));
+        if (near) materialSelect.value = near.value;
+    }
 
     // Machining
     const machiningSelect = document.getElementById('machiningSelect');
@@ -931,7 +1083,8 @@ function onSeriesChange() {
 
     // Flutes
     const flutesSelect = document.getElementById('flutesSelect');
-    if (series.includes("5날") || series.includes("3~5날")) flutesSelect.value = "4날";
+    if (series.includes("1날")) flutesSelect.value = "1날";
+    else if (series.includes("5날") || series.includes("3~5날")) flutesSelect.value = "4날";
     else if (series.includes("2날")) flutesSelect.value = "2날";
     else if (series.includes("3날")) flutesSelect.value = "3날";
     else if (series.includes("6날") || isReamerMode) flutesSelect.value = "6날";
@@ -947,8 +1100,8 @@ function onSeriesChange() {
     diamSelect.innerHTML = '';
 
     if (isTapMode) {
-        diamTitleLabel.textContent = "4. 탭 규격";
-        extTitleLabel.textContent = "5. 탭 종류";
+        diamTitleLabel.textContent = "5. 탭 규격";
+        extTitleLabel.textContent = "6. 탭 종류";
         flutesSelect.style.display = "none";
         tapTypeSelect.style.display = "block";
         pitchFrame.style.display = "flex";
@@ -962,8 +1115,8 @@ function onSeriesChange() {
         diamSelect.value = "M8";
         document.getElementById('pitchInput').value = THREAD_PITCH_MAP["M8"];
     } else {
-        diamTitleLabel.textContent = "4. 공구 직경 (mm)";
-        extTitleLabel.textContent = "5. 날 수 (고정/자동)";
+        diamTitleLabel.textContent = "5. 공구 직경 (mm)";
+        extTitleLabel.textContent = "6. 날 수 (고정/자동)";
         flutesSelect.style.display = "block";
         tapTypeSelect.style.display = "none";
         pitchFrame.style.display = "none";
@@ -1098,11 +1251,28 @@ function calcMini() {
 
 // Service Worker Registration (외부 파일 등록 방식)
 function registerServiceWorker() {
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js')
-            .then(reg => console.log('Service Worker Registered:', reg.scope))
-            .catch(err => console.error('SW Registration Error:', err));
-    }
+    if (!('serviceWorker' in navigator)) return;
+
+    // 새 서비스 워커가 제어권을 가져가면 최신 화면으로 1회 자동 새로고침
+    // (처음 설치될 때는 기존 controller가 없으므로 새로고침하지 않음)
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController || reloaded) return;
+        reloaded = true;
+        window.location.reload();
+    });
+
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+        .then(reg => {
+            console.log('Service Worker Registered:', reg.scope);
+            reg.update(); // 앱을 열 때마다 sw.js 변경 여부 확인
+            // 앱이 백그라운드에서 다시 앞으로 올 때도 확인
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') reg.update();
+            });
+        })
+        .catch(err => console.error('SW Registration Error:', err));
 }
 </script>
 </body>
