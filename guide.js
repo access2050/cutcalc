@@ -1,6 +1,7 @@
 /* 현장 가이드북 모듈 - 항목 추가: SECTIONS 배열에 객체 1개 추가 + CHANGELOG 한 줄 */
-const GUIDE_VERSION = '1.26.1';
+const GUIDE_VERSION = '1.26.2';
 const CHANGELOG = [
+  ['1.26.2', '2026-12-22', '표가 있으면 화면이 옆으로 벗어나던 문제 수정, 내보내기 공유 개선(.txt·글자 공유), 복사/붙여넣기 추가'],
   ['1.26.1', '2026-12-22', '1.26.0에서 삭제했던 항목 복원: 추천 절삭조건, PCD 좌표, 테이퍼, 분수 인치 드릴, GD&T 기호'],
   ['1.26.0', '2026-12-22', 'CNC 절삭조건 앱과 겹치는 항목 삭제: 추천 절삭조건, PCD 좌표, 테이퍼, 분수 인치 드릴, GD&T 기호'],
   ['1.25.1', '2026-12-22', '재질 대응표: 경도(HB) 열을 삭제하고 비중 열로 복원'],
@@ -182,7 +183,7 @@ SECTIONS.sort((a, b) => (CATS.indexOf(a.cat) - CATS.indexOf(b.cat)) || (ordOf(a)
 
 (function () {
   const css = `
-  #gv{display:none;padding:10px 10px 80px;max-width:500px;margin:0 auto;color:var(--text-main)}
+  #gv{display:none;width:100%;min-width:0;padding:10px 10px 80px;max-width:500px;margin:0 auto;color:var(--text-main)}
   body.gmode .container{display:none} body.gmode #gv{display:block} body{padding-bottom:64px}
   #gnav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card-bg);border-top:1px solid var(--border-color);z-index:50;padding-bottom:env(safe-area-inset-bottom,0)}
   #gnav button{flex:1;padding:12px 0;border:0;background:none;color:var(--muted);font-size:.9rem;font-weight:bold}
@@ -193,7 +194,7 @@ SECTIONS.sort((a, b) => (CATS.indexOf(a.cat) - CATS.indexOf(b.cat)) || (ordOf(a)
   #gv .sec{background:var(--card-bg);border:1px solid var(--border-color);border-radius:6px;margin:10px 0;overflow:hidden}
   #gv .sh{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;font-weight:bold;font-size:.92rem}
   #gv .star{border:0;background:none;font-size:1.2rem;color:var(--muted-light)} #gv .star.on{color:#f0ad00}
-  #gv .tw{overflow-x:auto} #gv table{width:100%;border-collapse:collapse;font-size:.85rem}
+  #gv .tw{overflow-x:auto;max-width:100%} #gv table{width:100%;border-collapse:collapse;font-size:.85rem}
   #gv th{background:var(--surface-2);text-align:left;padding:6px 10px;white-space:nowrap}
   #gv td{padding:6px 10px;border-top:1px solid var(--border-color)}
   #gv .nt{padding:8px 12px;font-size:.78rem;color:var(--muted);border-top:1px solid var(--border-color)}
@@ -261,7 +262,7 @@ SECTIONS.sort((a, b) => (CATS.indexOf(a.cat) - CATS.indexOf(b.cat)) || (ordOf(a)
   function myBox(L) {
     const inp = (key, label, ph, num) => `<div class="form-group"><label>${label}</label><input data-md="${key}" ${num ? 'type="number" inputmode="decimal" step="any"' : 'type="text"'} placeholder="${ph}" value="${esc(myDraft[key] || '')}"></div>`;
     const list = L.length ? `<div class="tw"><table><tr><th>소재</th><th>공구</th><th>Ap</th><th>Ae</th><th>S</th><th>F</th><th>메모</th><th></th></tr>${L.map(d => `<tr><td>${esc(d.m || '')}</td><td>${esc(d.t || '')}</td><td>${esc(d.ap || '')}</td><td>${esc(d.ae || '')}</td><td>${esc(d.s || '')}</td><td>${esc(d.f || '')}</td><td>${esc(d.memo || '')}</td><td><button class="star" data-my="del:${d.id}" aria-label="삭제">✕</button></td></tr>`).join('')}</table></div>` : '<div class="nt">저장된 데이터가 없습니다. 위 칸을 채우고 추가를 누르세요.</div>';
-    return `<div style="padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px">${inp('m', '소재', '예: SUS304')}${inp('t', '공구', '예: Ø4X30RIB')}${inp('ap', 'Ap (mm)', '3', 1)}${inp('ae', 'Ae (mm)', '0.1', 1)}${inp('s', 'S (rpm)', '4000', 1)}${inp('f', 'F (mm/min)', '100', 1)}</div><div style="padding:0 10px 8px">${inp('memo', '메모 (선택)', '예: 황삭, 냉각수 사용')}<div style="display:flex;gap:8px;margin-top:8px"><button class="chip on" data-my="add">추가</button><button class="chip" data-my="exp">내보내기</button><label class="chip" style="margin:0">가져오기<input type="file" accept=".json,application/json" data-myfile="1" style="display:none"></label></div>${myMsg ? `<div class="nt" style="padding:6px 0 0">${esc(myMsg)}</div>` : ''}</div>${list}`;
+    return `<div style="padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px">${inp('m', '소재', '예: SUS304')}${inp('t', '공구', '예: Ø4X30RIB')}${inp('ap', 'Ap (mm)', '3', 1)}${inp('ae', 'Ae (mm)', '0.1', 1)}${inp('s', 'S (rpm)', '4000', 1)}${inp('f', 'F (mm/min)', '100', 1)}</div><div style="padding:0 10px 8px">${inp('memo', '메모 (선택)', '예: 황삭, 냉각수 사용')}<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="chip on" data-my="add">추가</button><button class="chip" data-my="exp">내보내기</button><button class="chip" data-my="copy">복사</button><label class="chip" style="margin:0">가져오기<input type="file" accept=".json,.txt,application/json,text/plain" data-myfile="1" style="display:none"></label><button class="chip" data-my="paste">붙여넣기</button></div>${myMsg ? `<div class="nt" style="padding:6px 0 0">${esc(myMsg)}</div>` : ''}</div>${list}`;
   }
   function myAct(a) {
     myMsg = '';
@@ -271,24 +272,34 @@ SECTIONS.sort((a, b) => (CATS.indexOf(a.cat) - CATS.indexOf(b.cat)) || (ordOf(a)
       else { myData.unshift(d); mySave(); myKeys.forEach(x => delete myDraft[x]); myMsg = '추가했습니다.'; }
     } else if (a.startsWith('del:')) { const id = a.slice(4); myData = myData.filter(d => d.id !== id); mySave(); }
     else if (a === 'exp') { myExport(); return; }
+    else if (a === 'copy') { myCopy(); return; }
+    else if (a === 'paste') { myPaste(); return; }
     render();
   }
   async function myExport() {
     if (!myData.length) { myMsg = '내보낼 데이터가 없습니다.'; render(); return; }
     const json = JSON.stringify(myData, null, 1), name = 'my-cutting-data.json', file = new File([json], name, { type: 'application/json' }), mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     try {
-      if (mobile && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: '내 가공 데이터' }); myMsg = '공유 화면으로 ' + myData.length + '개를 보냈습니다.'; render(); return; }
+      if (mobile && navigator.share) {
+        for (const f of [file, new File([json], 'my-cutting-data.txt', { type: 'text/plain' })]) {
+          if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: '내 가공 데이터' }); myMsg = '공유 화면으로 ' + myData.length + '개를 보냈습니다. (' + f.name + ')'; render(); return; }
+        }
+        await navigator.share({ title: '내 가공 데이터', text: json }); myMsg = '파일 공유가 안 되는 기기라 글자로 보냈습니다. 가져올 때는 글자를 복사한 뒤 붙여넣기를 쓰세요.'; render(); return;
+      }
       if (!mobile && window.showSaveFilePicker) { const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'JSON 파일', accept: { 'application/json': ['.json'] } }] }), wr = await h.createWritable(); await wr.write(json); await wr.close(); myMsg = myData.length + '개를 저장했습니다.'; render(); return; }
     } catch (e) { if (e && e.name === 'AbortError') { myMsg = '내보내기를 취소했습니다.'; render(); return; } }
     const u = URL.createObjectURL(new Blob([json], { type: 'application/json' })), l = document.createElement('a');
     l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
     myMsg = myData.length + '개를 다운로드 폴더로 내보냈습니다.'; render();
   }
-  function myImport(file) {
-    const r = new FileReader();
-    r.onload = () => { try { const arr = JSON.parse(r.result); if (!Array.isArray(arr)) throw 0; let n = 0; arr.forEach(x => { if (x && (x.m || x.t) && !myData.some(d => myKeys.every(k => (d[k] || '') === (x[k] || '')))) { const d = { id: Date.now().toString(36) + n }; myKeys.forEach(k => d[k] = String(x[k] || '')); myData.push(d); n++; } }); mySave(); myMsg = n + '개를 가져왔습니다.'; } catch (e) { myMsg = '가져오기 실패: 올바른 파일이 아닙니다.'; } render(); };
-    r.readAsText(file);
+  async function myCopy() { try { await navigator.clipboard.writeText(JSON.stringify(myData)); myMsg = myData.length + '개를 클립보드에 복사했습니다.'; } catch (e) { myMsg = '복사에 실패했습니다.'; } render(); }
+  async function myPaste() { try { myImportText(await navigator.clipboard.readText()); } catch (e) { myMsg = '붙여넣기에 실패했습니다. 클립보드 권한을 확인하세요.'; render(); } }
+  function myImportText(text) {
+    try { const arr = JSON.parse(text); if (!Array.isArray(arr)) throw 0; let n = 0; arr.forEach(x => { if (x && (x.m || x.t) && !myData.some(d => myKeys.every(k => (d[k] || '') === (x[k] || '')))) { const d = { id: Date.now().toString(36) + n }; myKeys.forEach(k => d[k] = String(x[k] || '')); myData.push(d); n++; } }); mySave(); myMsg = n + '개를 가져왔습니다.'; }
+    catch (e) { myMsg = '가져오기 실패: 올바른 데이터가 아닙니다.'; }
+    render();
   }
+  function myImport(file) { const r = new FileReader(); r.onload = () => myImportText(r.result); r.readAsText(file); }
   const tv = {}, openS = new Set();
   function toolVals(s) { if (!tv[s.id]) { tv[s.id] = Object.fromEntries(s.fields.map(f => [f[0], f[2]])); tord[s.id] = s.fields.filter(f => f[2] !== '').map(f => f[0]); }
     const st = tv[s.id], v = {}; s.fields.forEach(f => v[f[0]] = f[3] ? st[f[0]] : parseFloat(st[f[0]])); return v; }
