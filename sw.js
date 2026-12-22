@@ -3,7 +3,9 @@ const CACHE_NAME = 'cutting-calc-cache';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './guide.js',
+  './oring.js'
 ];
 
 // 설치: 최초 리소스 캐싱 (오프라인 대비)
@@ -14,7 +16,7 @@ self.addEventListener('install', (event) => {
         ASSETS_TO_CACHE.map((url) =>
           fetch(url, { cache: 'reload' }).then((res) => {
             if (res && res.ok) return cache.put(url, res);
-          })
+          }).catch(() => {})
         )
       )
     )
