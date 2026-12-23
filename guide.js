@@ -1,6 +1,7 @@
 /* 현장 가이드북 모듈 - 항목 추가: SECTIONS 배열에 객체 1개 추가 + CHANGELOG 한 줄 */
-const GUIDE_VERSION = '1.26.2';
+const GUIDE_VERSION = '1.26.3';
 const CHANGELOG = [
+  ['1.26.3', '2026-12-22', '내 가공 데이터 항목 순서 변경: 소재, 공구, S, F, Ap, Ae, 메모'],
   ['1.26.2', '2026-12-22', '표가 있으면 화면이 옆으로 벗어나던 문제 수정, 내보내기 공유 개선(.txt·글자 공유), 복사/붙여넣기 추가'],
   ['1.26.1', '2026-12-22', '1.26.0에서 삭제했던 항목 복원: 추천 절삭조건, PCD 좌표, 테이퍼, 분수 인치 드릴, GD&T 기호'],
   ['1.26.0', '2026-12-22', 'CNC 절삭조건 앱과 겹치는 항목 삭제: 추천 절삭조건, PCD 좌표, 테이퍼, 분수 인치 드릴, GD&T 기호'],
@@ -257,12 +258,12 @@ SECTIONS.sort((a, b) => (CATS.indexOf(a.cat) - CATS.indexOf(b.cat)) || (ordOf(a)
   }
   let myData = []; try { myData = JSON.parse(localStorage.getItem('guideMyData') || '[]'); } catch (e) {}
   const myDraft = {}; let myMsg = '';
-  const myKeys = ['m', 't', 'ap', 'ae', 's', 'f', 'memo'], mySave = () => { try { localStorage.setItem('guideMyData', JSON.stringify(myData)); } catch (e) { myMsg = '저장에 실패했습니다(저장 공간 확인).'; } };
+  const myKeys = ['m', 't', 's', 'f', 'ap', 'ae', 'memo'], mySave = () => { try { localStorage.setItem('guideMyData', JSON.stringify(myData)); } catch (e) { myMsg = '저장에 실패했습니다(저장 공간 확인).'; } };
   const myFilter = k => k ? myData.filter(d => hit(myKeys.map(x => d[x] || '').join(' '), k)) : myData;
   function myBox(L) {
     const inp = (key, label, ph, num) => `<div class="form-group"><label>${label}</label><input data-md="${key}" ${num ? 'type="number" inputmode="decimal" step="any"' : 'type="text"'} placeholder="${ph}" value="${esc(myDraft[key] || '')}"></div>`;
-    const list = L.length ? `<div class="tw"><table><tr><th>소재</th><th>공구</th><th>Ap</th><th>Ae</th><th>S</th><th>F</th><th>메모</th><th></th></tr>${L.map(d => `<tr><td>${esc(d.m || '')}</td><td>${esc(d.t || '')}</td><td>${esc(d.ap || '')}</td><td>${esc(d.ae || '')}</td><td>${esc(d.s || '')}</td><td>${esc(d.f || '')}</td><td>${esc(d.memo || '')}</td><td><button class="star" data-my="del:${d.id}" aria-label="삭제">✕</button></td></tr>`).join('')}</table></div>` : '<div class="nt">저장된 데이터가 없습니다. 위 칸을 채우고 추가를 누르세요.</div>';
-    return `<div style="padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px">${inp('m', '소재', '예: SUS304')}${inp('t', '공구', '예: Ø4X30RIB')}${inp('ap', 'Ap (mm)', '3', 1)}${inp('ae', 'Ae (mm)', '0.1', 1)}${inp('s', 'S (rpm)', '4000', 1)}${inp('f', 'F (mm/min)', '100', 1)}</div><div style="padding:0 10px 8px">${inp('memo', '메모 (선택)', '예: 황삭, 냉각수 사용')}<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="chip on" data-my="add">추가</button><button class="chip" data-my="exp">내보내기</button><button class="chip" data-my="copy">복사</button><label class="chip" style="margin:0">가져오기<input type="file" accept=".json,.txt,application/json,text/plain" data-myfile="1" style="display:none"></label><button class="chip" data-my="paste">붙여넣기</button></div>${myMsg ? `<div class="nt" style="padding:6px 0 0">${esc(myMsg)}</div>` : ''}</div>${list}`;
+    const list = L.length ? `<div class="tw"><table><tr><th>소재</th><th>공구</th><th>S</th><th>F</th><th>Ap</th><th>Ae</th><th>메모</th><th></th></tr>${L.map(d => `<tr><td>${esc(d.m || '')}</td><td>${esc(d.t || '')}</td><td>${esc(d.s || '')}</td><td>${esc(d.f || '')}</td><td>${esc(d.ap || '')}</td><td>${esc(d.ae || '')}</td><td>${esc(d.memo || '')}</td><td><button class="star" data-my="del:${d.id}" aria-label="삭제">✕</button></td></tr>`).join('')}</table></div>` : '<div class="nt">저장된 데이터가 없습니다. 위 칸을 채우고 추가를 누르세요.</div>';
+    return `<div style="padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px">${inp('m', '소재', '예: SUS304')}${inp('t', '공구', '예: Ø4X30RIB')}${inp('s', 'S (rpm)', '4000', 1)}${inp('f', 'F (mm/min)', '100', 1)}${inp('ap', 'Ap (mm)', '3', 1)}${inp('ae', 'Ae (mm)', '0.1', 1)}</div><div style="padding:0 10px 8px">${inp('memo', '메모 (선택)', '예: 황삭, 냉각수 사용')}<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="chip on" data-my="add">추가</button><button class="chip" data-my="exp">내보내기</button><button class="chip" data-my="copy">복사</button><label class="chip" style="margin:0">가져오기<input type="file" accept=".json,.txt,application/json,text/plain" data-myfile="1" style="display:none"></label><button class="chip" data-my="paste">붙여넣기</button></div>${myMsg ? `<div class="nt" style="padding:6px 0 0">${esc(myMsg)}</div>` : ''}</div>${list}`;
   }
   function myAct(a) {
     myMsg = '';
